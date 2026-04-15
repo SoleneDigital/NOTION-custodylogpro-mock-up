@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Custody Log Pro – Notion Template</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#ffffff;--sidebar:#f7f6f3;--hover:#efede9;
+  --line:#e8e8e6;--text:#37352f;--muted:#9b9a97;
+  --accent:#2383e2;--accent-dim:rgba(35,131,226,.1);
+  --green:#0f7b6c;--green-bg:#d4f0eb;
+  --red:#c0392b;--red-bg:#fde8e6;
+  --amber:#986801;--amber-bg:#fdecc8;
+  --blue:#2383e2;--blue-bg:#dbeafe;
+  --purple:#6940a5;--purple-bg:#ede9fe;
+  --gray-bg:#f1f0ee;
+  --radius:4px;
+  --shadow:0 1px 4px rgba(0,0,0,.07);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;min-height:100vh}
+
+/* ── SHELL ── */
+.shell{display:flex;min-height:100vh}
+
+/* ── SIDEBAR ── */
+.sidebar{width:240px;min-width:240px;background:var(--sidebar);
+  border-right:1px solid var(--line);display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh;overflow-y:auto;font-size:13.5px}
+.sb-top{padding:10px 12px 8px;border-bottom:1px solid var(--line)}
+.sb-workspace{display:flex;align-items:center;gap:8px;padding:5px 6px;
+  border-radius:var(--radius);cursor:pointer;font-weight:600}
+.sb-workspace:hover{background:var(--hover)}
+.sb-icon{width:24px;height:24px;border-radius:5px;background:#2c2c2c;
+  color:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:800;flex-shrink:0}
+.sb-section{padding:6px 0 2px}
+.sb-label{padding:3px 14px;font-size:11px;font-weight:600;color:var(--muted);
+  letter-spacing:.05em;text-transform:uppercase}
+.sb-item{display:flex;align-items:center;gap:7px;padding:5px 12px;
+  cursor:pointer;border-radius:var(--radius);color:var(--text);transition:background .1s;
+  font-size:13.5px;margin:0 4px}
+.sb-item:hover{background:var(--hover)}
+.sb-item.active{background:var(--hover);font-weight:500}
+.sb-item .si{font-size:15px;width:18px;text-align:center;flex-shrink:0}
+.sb-item .badge{margin-left:auto;font-size:11px;color:var(--muted);
+  background:var(--line);border-radius:10px;padding:1px 6px}
+.sb-divider{border-top:1px solid var(--line);margin:6px 0}
+.sb-bottom{margin-top:auto;padding:8px 12px;border-top:1px solid var(--line)}
+.sb-foot{display:flex;align-items:center;gap:7px;padding:4px 0;
+  font-size:12px;color:var(--muted);cursor:pointer}
+.sb-foot:hover{color:var(--text)}
+
+/* ── MAIN ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;height:45px;border-bottom:1px solid var(--line);font-size:13px}
+.breadcrumb{display:flex;align-items:center;gap:6px;color:var(--muted)}
+.breadcrumb .cur{color:var(--text);font-weight:500}
+.tb-right{display:flex;gap:6px;align-items:center}
+.tb-btn{display:flex;align-items:center;gap:5px;padding:4px 10px;
+  border-radius:var(--radius);font-size:12.5px;cursor:pointer;
+  border:none;background:transparent;color:var(--muted);font-family:inherit}
+.tb-btn:hover{background:var(--hover);color:var(--text)}
+.tb-btn.primary{background:var(--accent);color:#fff;font-weight:500}
+.tb-btn.primary:hover{opacity:.9}
+
+/* ── CONTENT ── */
+.content{flex:1;overflow-y:auto}
+.page{display:none;padding:0 80px 80px;max-width:980px;margin:0 auto}
+.page.active{display:block}
+@media(max-width:700px){.page{padding:0 16px 60px}}
+
+/* ── PAGE HEADER ── */
+.pg-emoji{font-size:48px;margin:40px 0 10px;line-height:1}
+.pg-title{font-size:32px;font-weight:700;letter-spacing:-.02em;margin-bottom:6px}
+.pg-sub{font-size:15px;color:var(--muted);margin-bottom:28px;line-height:1.5}
+
+/* ── CALLOUT ── */
+.callout{display:flex;gap:10px;padding:12px 14px;border-radius:var(--radius);
+  font-size:13.5px;line-height:1.6;margin-bottom:18px}
+.callout.yellow{background:#fef9e7;border:1px solid #fde68a}
+.callout.blue{background:#eff6ff;border:1px solid #bfdbfe}
+.callout.green{background:#f0fdf4;border:1px solid #bbf7d0}
+.callout.red{background:#fff5f5;border:1px solid #fecaca}
+.callout-ico{font-size:16px;flex-shrink:0;margin-top:1px}
+.callout-txt{font-size:13.5px;color:var(--text)}
+.callout-txt strong{font-weight:600}
+.callout-txt a{color:var(--accent);text-decoration:none}
+
+/* ── H2/H3 ── */
+.h2{font-size:20px;font-weight:600;letter-spacing:-.01em;margin:32px 0 14px}
+.h3{font-size:16px;font-weight:600;margin:20px 0 10px}
+.body{font-size:14px;color:var(--text);line-height:1.75;margin-bottom:12px}
+
+/* ── DIVIDER ── */
+hr{border:none;border-top:1px solid var(--line);margin:24px 0}
+
+/* ── TAGS ── */
+.tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:3px;font-size:12px;font-weight:500}
+.tg{background:var(--gray-bg);color:var(--muted)}
+.tgreen{background:var(--green-bg);color:var(--green)}
+.tred{background:var(--red-bg);color:var(--red)}
+.tamber{background:var(--amber-bg);color:var(--amber)}
+.tblue{background:var(--blue-bg);color:var(--blue)}
+.tpurple{background:var(--purple-bg);color:var(--purple)}
+
+/* ── KPI GRID ── */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:0 0 24px}
+.kpi{background:var(--sidebar);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+.kpi-lbl{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:600;margin-bottom:5px}
+.kpi-val{font-size:24px;font-weight:700;color:var(--text);letter-spacing:-.02em;line-height:1}
+.kpi-sub{font-size:11.5px;color:var(--muted);margin-top:4px}
+
+/* ── DATABASE ── */
+.db-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;flex-wrap:wrap;gap:8px}
+.db-views{display:flex;border-bottom:1px solid var(--line);margin-bottom:12px}
+.db-view{padding:6px 14px;font-size:13px;color:var(--muted);cursor:pointer;
+  border-bottom:2px solid transparent;transition:.1s}
+.db-view:hover{color:var(--text)}
+.db-view.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:500}
+.db-tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.db-tool{display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:var(--radius);
+  font-size:13px;cursor:pointer;border:none;background:transparent;color:var(--muted);font-family:inherit}
+.db-tool:hover{background:var(--hover);color:var(--text)}
+.db-tool.new{background:var(--accent);color:#fff;font-weight:500;margin-left:auto}
+.db-tool.new:hover{opacity:.9}
+.db-search{display:flex;align-items:center;gap:6px;padding:5px 10px;
+  border:1px solid var(--line);border-radius:var(--radius);font-size:13px;color:var(--muted)}
+.db-search input{border:none;outline:none;font-size:13px;font-family:inherit;
+  width:130px;color:var(--text);background:transparent}
+
+/* ── TABLE ── */
+.tbl-wrap{overflow:auto;border:1px solid var(--line);border-radius:6px;margin-bottom:20px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:600px}
+th{text-align:left;padding:7px 12px;color:var(--muted);font-weight:500;font-size:12px;
+  border-bottom:1px solid var(--line);background:var(--bg);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--hover)}
+.title-cell{display:flex;align-items:center;gap:8px;font-weight:500}
+.row-ico{font-size:14px}
+
+/* ── PROGRESS ── */
+.prog{margin:8px 0 16px}
+.prog-top{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:5px}
+.prog-bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.prog-fill{height:100%;border-radius:3px}
+
+/* ── MODULE CARDS ── */
+.mod-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:28px}
+.mod-card{border:1px solid var(--line);border-radius:8px;padding:18px;cursor:pointer;
+  transition:box-shadow .15s,border-color .15s;position:relative;overflow:hidden}
+.mod-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.mod-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.08);border-color:#ccc}
+.mod-card .mc-ico{font-size:24px;margin-bottom:10px}
+.mod-card .mc-title{font-weight:600;font-size:14px;margin-bottom:5px}
+.mod-card .mc-desc{font-size:12.5px;color:var(--muted);line-height:1.5}
+.mc-accent-blue::before{background:var(--accent)}
+.mc-accent-green::before{background:#0f7b6c}
+.mc-accent-amber::before{background:#e9a100}
+.mc-accent-red::before{background:#c0392b}
+.mc-accent-purple::before{background:#6940a5}
+.mc-accent-teal::before{background:#0891b2}
+
+/* ── CHECKLIST ── */
+.checklist{list-style:none;margin:8px 0 16px}
+.checklist li{display:flex;align-items:flex-start;gap:9px;padding:5px 0;
+  font-size:13.5px;border-bottom:1px solid var(--line)}
+.checklist li:last-child{border-bottom:none}
+.check-box{width:16px;height:16px;border-radius:3px;border:1.5px solid var(--line);
+  flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;font-size:10px}
+.check-box.done{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* ── PROPERTY LIST ── */
+.props{margin-bottom:20px}
+.prop{display:flex;align-items:flex-start;padding:5px 0;border-bottom:1px solid var(--line);gap:0}
+.prop:last-child{border-bottom:none}
+.prop:hover{background:var(--hover)}
+.pk{width:170px;min-width:170px;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px;padding:0 8px 0 0}
+.pv{font-size:13px;color:var(--text);flex:1}
+
+/* ── INLINE TABS ── */
+.inline-tabs{display:flex;gap:0;border-bottom:1px solid var(--line);margin-bottom:16px}
+.itab{padding:7px 16px;font-size:13px;color:var(--muted);cursor:pointer;
+  border-bottom:2px solid transparent;transition:.1s;background:none;border-top:none;border-left:none;border-right:none;font-family:inherit}
+.itab:hover{color:var(--text)}
+.itab.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:500}
+
+/* ── GUIDE STEPS ── */
+.steps{counter-reset:step;margin:12px 0 20px}
+.step{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.step:last-child{border-bottom:none}
+.step-num{width:28px;height:28px;border-radius:50%;background:var(--accent);
+  color:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;flex-shrink:0;margin-top:1px}
+.step-body .step-title{font-weight:600;font-size:14px;margin-bottom:4px}
+.step-body .step-desc{font-size:13.5px;color:var(--muted);line-height:1.6}
+
+/* ── TIMELINE ── */
+.timeline{margin:12px 0 20px;padding-left:16px;border-left:2px solid var(--line)}
+.tl-item{position:relative;padding:0 0 16px 18px}
+.tl-item::before{content:'';position:absolute;left:-7px;top:5px;
+  width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid var(--bg)}
+.tl-date{font-size:11.5px;color:var(--muted);margin-bottom:3px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.tl-text{font-size:13.5px;color:var(--text);line-height:1.6}
+
+@media(max-width:860px){.sidebar{display:none}}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sb-top">
+    <div class="sb-workspace">
+      <div class="sb-icon">C</div>
+      Custody Log Pro
+    </div>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-item active" onclick="nav('dashboard')"><span class="si">🏠</span> Dashboard</div>
+    <div class="sb-item" onclick="nav('guide')"><span class="si">📖</span> Start Here – Guide</div>
+  </div>
+
+  <div class="sb-divider"></div>
+  <div class="sb-section">
+    <div class="sb-label">Documentation</div>
+    <div class="sb-item" onclick="nav('incidents')"><span class="si">📋</span> Incident Log <span class="badge">12</span></div>
+    <div class="sb-item" onclick="nav('docs')"><span class="si">🗂️</span> Supporting Docs</div>
+    <div class="sb-item" onclick="nav('legal')"><span class="si">⚖️</span> Legal Resources</div>
+  </div>
+
+  <div class="sb-divider"></div>
+  <div class="sb-section">
+    <div class="sb-label">Trackers</div>
+    <div class="sb-item" onclick="nav('visitation')"><span class="si">🏠</span> Visitation</div>
+    <div class="sb-item" onclick="nav('support')"><span class="si">💰</span> Child Support</div>
+    <div class="sb-item" onclick="nav('medical')"><span class="si">🏥</span> Medical</div>
+    <div class="sb-item" onclick="nav('education')"><span class="si">🎓</span> Education</div>
+    <div class="sb-item" onclick="nav('expenses')"><span class="si">💊</span> Expenses</div>
+    <div class="sb-item" onclick="nav('communication')"><span class="si">📱</span> Communication</div>
+  </div>
+
+  <div class="sb-divider"></div>
+  <div class="sb-section">
+    <div class="sb-label">Reports</div>
+    <div class="sb-item" onclick="nav('monthly')"><span class="si">📊</span> Monthly Summary</div>
+    <div class="sb-item" onclick="nav('court')"><span class="si">📄</span> Court Prep Checklist</div>
+  </div>
+
+  <div class="sb-bottom">
+    <div class="sb-foot">⚙️ Settings</div>
+    <div class="sb-foot">❓ Help & Support</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="breadcrumb" id="bc">Custody Log Pro › <span class="cur">Dashboard</span></div>
+    <div class="tb-right">
+      <button class="tb-btn">🔗 Share</button>
+      <button class="tb-btn">⭐ Favorite</button>
+      <button class="tb-btn primary" id="new-btn" onclick="handleNew()">+ New Entry</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ══ DASHBOARD ══ -->
+    <div class="page active" id="pg-dashboard">
+      <div class="pg-emoji">🏠</div>
+      <div class="pg-title">Custody Log Pro</div>
+      <div class="pg-sub">Your complete co-parenting documentation system. Track incidents, visitation, support, medical, and more — all in one place.</div>
+
+      <div class="callout yellow">
+        <span class="callout-ico">👋</span>
+        <div class="callout-txt"><strong>Welcome!</strong> Start by reading the <a onclick="nav('guide')" style="cursor:pointer">📖 Start Here Guide</a> to set up your template. Then customize your child's name and case details in Settings.</div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-lbl">Incidents</div><div class="kpi-val">12</div><div class="kpi-sub">All time</div></div>
+        <div class="kpi"><div class="kpi-lbl">This Month</div><div class="kpi-val">3</div><div class="kpi-sub">April 2026</div></div>
+        <div class="kpi"><div class="kpi-lbl">Missed Visits</div><div class="kpi-val">5</div><div class="kpi-sub">Last 90 days</div></div>
+        <div class="kpi"><div class="kpi-lbl">Support Owed</div><div class="kpi-val">$3,000</div><div class="kpi-sub">Outstanding</div></div>
+        <div class="kpi"><div class="kpi-lbl">Med. Unpaid</div><div class="kpi-val">$645</div><div class="kpi-sub">Unreimbursed</div></div>
+        <div class="kpi"><div class="kpi-lbl">Total Entries</div><div class="kpi-val">47</div><div class="kpi-sub">All trackers</div></div>
+      </div>
+
+      <div class="h2">Quick Access</div>
+      <div class="mod-grid">
+        <div class="mod-card mc-accent-red" onclick="nav('incidents')">
+          <div class="mc-ico">📋</div>
+          <div class="mc-title">Incident Log</div>
+          <div class="mc-desc">Document incidents with date, type, severity, witnesses, and evidence.</div>
+        </div>
+        <div class="mod-card mc-accent-blue" onclick="nav('visitation')">
+          <div class="mc-ico">📅</div>
+          <div class="mc-title">Visitation Tracker</div>
+          <div class="mc-desc">Log every visit — completed, missed, late, or partial.</div>
+        </div>
+        <div class="mod-card mc-accent-amber" onclick="nav('support')">
+          <div class="mc-ico">💰</div>
+          <div class="mc-title">Child Support</div>
+          <div class="mc-desc">Track payments due, paid, and outstanding balances.</div>
+        </div>
+        <div class="mod-card mc-accent-green" onclick="nav('medical')">
+          <div class="mc-ico">🏥</div>
+          <div class="mc-title">Medical</div>
+          <div class="mc-desc">Appointments, costs, reimbursements, and consent issues.</div>
+        </div>
+        <div class="mod-card mc-accent-purple" onclick="nav('education')">
+          <div class="mc-ico">🎓</div>
+          <div class="mc-title">Education</div>
+          <div class="mc-desc">School events, enrollment disputes, and notifications.</div>
+        </div>
+        <div class="mod-card mc-accent-teal" onclick="nav('communication')">
+          <div class="mc-ico">📱</div>
+          <div class="mc-title">Communication Log</div>
+          <div class="mc-desc">Track calls, texts, emails, and response patterns.</div>
+        </div>
+      </div>
+
+      <div class="h2">Recent Incidents</div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th>Incident</th><th>Date</th><th>Type</th><th>Severity</th><th>Flagged</th>
+          </tr></thead>
+          <tbody>
+            <tr onclick="nav('incidents')">
+              <td><div class="title-cell"><span class="row-ico">📝</span>Late pickup – school, no contact</div></td>
+              <td>Apr 10, 2026</td>
+              <td><span class="tag tblue">Custody Violation</span></td>
+              <td><span class="tag tamber">Moderate</span></td>
+              <td><span class="tag tamber">Yes</span></td>
+            </tr>
+            <tr>
+              <td><div class="title-cell"><span class="row-ico">📝</span>Verbal altercation at drop-off</div></td>
+              <td>Apr 4, 2026</td>
+              <td><span class="tag tred">Confrontation</span></td>
+              <td><span class="tag tred">High</span></td>
+              <td><span class="tag tred">Yes</span></td>
+            </tr>
+            <tr>
+              <td><div class="title-cell"><span class="row-ico">📝</span>Child returned with unexplained bruise</div></td>
+              <td>Mar 29, 2026</td>
+              <td><span class="tag tred">Safety</span></td>
+              <td><span class="tag tred">High</span></td>
+              <td><span class="tag tred">Yes</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="h2">Visitation Compliance</div>
+      <div class="prog">
+        <div class="prog-top"><span>Last 90 days</span><span style="font-weight:600;color:#c0392b">58%</span></div>
+        <div class="prog-bar"><div class="prog-fill" style="width:58%;background:#c0392b"></div></div>
+      </div>
+      <div class="prog">
+        <div class="prog-top"><span>This month</span><span style="font-weight:600;color:var(--amber)">67%</span></div>
+        <div class="prog-bar"><div class="prog-fill" style="width:67%;background:#e9a100"></div></div>
+      </div>
+    </div>
+
+    <!-- ══ GUIDE ══ -->
+    <div class="page" id="pg-guide">
+      <div class="pg-emoji">📖</div>
+      <div class="pg-title">Start Here – Setup Guide</div>
+      <div class="pg-sub">Read this first. Everything you need to get started with your Custody Log Pro template.</div>
+
+      <div class="callout blue">
+        <span class="callout-ico">ℹ️</span>
+        <div class="callout-txt"><strong>This is a Notion template</strong> — all your data stays in your own Notion workspace. Nothing is shared with anyone. Only you can see your entries.</div>
+      </div>
+
+      <div class="h2">How to set up your template</div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <div class="step-title">Duplicate this template into your Notion</div>
+            <div class="step-desc">Click "Duplicate" in the top right of this page. It will copy the entire template — all databases, pages, and structure — into your own private Notion workspace.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <div class="step-title">Personalize your workspace</div>
+            <div class="step-desc">Go to the Dashboard and update the title with your child's name (e.g. "Emma's Custody Log"). Delete the sample entries in each database.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <div class="step-title">Start logging incidents and tracking events</div>
+            <div class="step-desc">Use the Incident Log for documentation, and the tracker databases for ongoing records. Be specific and factual in every entry.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <div class="step-title">Use filters and views to find what you need</div>
+            <div class="step-desc">Each database has built-in filters for date range, severity, status, and type. Use these to quickly pull records for a specific time period.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">5</div>
+          <div class="step-body">
+            <div class="step-title">Export to PDF or share with your attorney</div>
+            <div class="step-desc">Use Notion's built-in export (File → Export → PDF) to generate a clean printable version of any page. Share specific database views with your attorney using Notion's share feature.</div>
+          </div>
+        </div>
+      </div>
+
+      <hr/>
+      <div class="h2">Tips for documentation</div>
+      <div class="callout yellow">
+        <span class="callout-ico">⚠️</span>
+        <div class="callout-txt"><strong>Always consult a licensed family law attorney</strong> before submitting any documentation to court. This template is an organizational tool only and does not constitute legal advice.</div>
+      </div>
+      <ul class="checklist">
+        <li><div class="check-box done">✓</div><span>Log incidents as soon as possible — while details are fresh</span></li>
+        <li><div class="check-box done">✓</div><span>Be factual and specific — dates, times, exact words, locations</span></li>
+        <li><div class="check-box done">✓</div><span>Attach photos, screenshots, and documents directly to entries</span></li>
+        <li><div class="check-box"></div><span>Use the Flagged property to mark entries relevant to court</span></li>
+        <li><div class="check-box"></div><span>Review the Court Prep Checklist before any hearing</span></li>
+        <li><div class="check-box"></div><span>Export a PDF backup monthly for your records</span></li>
+        <li><div class="check-box"></div><span>Share the template view (not your full workspace) with your attorney</span></li>
+      </ul>
+
+      <hr/>
+      <div class="h2">What's included</div>
+      <div class="mod-grid">
+        <div class="mod-card mc-accent-red"><div class="mc-ico">📋</div><div class="mc-title">Incident Log</div><div class="mc-desc">Full documentation database with 15+ properties</div></div>
+        <div class="mod-card mc-accent-blue"><div class="mc-ico">📅</div><div class="mc-title">Visitation Tracker</div><div class="mc-desc">Every visit logged with compliance tracking</div></div>
+        <div class="mod-card mc-accent-amber"><div class="mc-ico">💰</div><div class="mc-title">Child Support</div><div class="mc-desc">Payments, balances, and history</div></div>
+        <div class="mod-card mc-accent-green"><div class="mc-ico">🏥</div><div class="mc-title">Medical Tracker</div><div class="mc-desc">Appointments, costs, reimbursements</div></div>
+        <div class="mod-card mc-accent-purple"><div class="mc-ico">🎓</div><div class="mc-title">Education Log</div><div class="mc-desc">School events and disputes</div></div>
+        <div class="mod-card mc-accent-teal"><div class="mc-ico">📱</div><div class="mc-title">Communication Log</div><div class="mc-desc">Calls, texts, and response tracking</div></div>
+      </div>
+    </div>
+
+    <!-- ══ INCIDENT LOG ══ -->
+    <div class="page" id="pg-incidents">
+      <div class="pg-emoji">📋</div>
+      <div class="pg-title">Incident Log</div>
+      <div class="pg-sub">Document every incident with full detail. Be specific, factual, and thorough.</div>
+
+      <div class="callout blue">
+        <span class="callout-ico">💡</span>
+        <div class="callout-txt"><strong>Pro tip:</strong> Use the <strong>Flagged for Court</strong> property to mark your strongest entries. Filter by this property when preparing for a hearing.</div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-lbl">Total</div><div class="kpi-val">12</div><div class="kpi-sub">All time</div></div>
+        <div class="kpi"><div class="kpi-lbl">High Severity</div><div class="kpi-val">4</div><div class="kpi-sub">Flagged</div></div>
+        <div class="kpi"><div class="kpi-lbl">This Month</div><div class="kpi-val">3</div><div class="kpi-sub">April 2026</div></div>
+        <div class="kpi"><div class="kpi-lbl">With Evidence</div><div class="kpi-val">9</div><div class="kpi-sub">75%</div></div>
+      </div>
+
+      <div class="db-views">
+        <div class="db-view on">≡ All Incidents</div>
+        <div class="db-view">🚨 High Severity</div>
+        <div class="db-view">⭐ Flagged for Court</div>
+        <div class="db-view">📅 By Month</div>
+        <div class="db-view">▦ Board View</div>
+      </div>
+      <div class="db-tools">
+        <div class="db-search"><span>🔍</span><input placeholder="Search…"/></div>
+        <button class="db-tool">⇅ Sort</button>
+        <button class="db-tool">⊟ Filter</button>
+        <button class="db-tool new">+ New Incident</button>
+      </div>
+
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th>Incident Title</th><th>Date</th><th>Type</th><th>Severity</th><th>Affected</th><th>Flagged</th><th>Evidence</th>
+          </tr></thead>
+          <tbody>
+            <tr><td><div class="title-cell"><span class="row-ico">📝</span>Late pickup – school, no contact</div></td><td>Apr 10, 2026</td><td><span class="tag tblue">Custody Violation</span></td><td><span class="tag tamber">Moderate</span></td><td>Child</td><td><span class="tag tamber">Yes</span></td><td>3 files</td></tr>
+            <tr><td><div class="title-cell"><span class="row-ico">📝</span>Verbal altercation at drop-off</div></td><td>Apr 4, 2026</td><td><span class="tag tred">Confrontation</span></td><td><span class="tag tred">High</span></td><td>Child, Self</td><td><span class="tag tred">Yes</span></td><td>1 file</td></tr>
+            <tr><td><div class="title-cell"><span class="row-ico">📝</span>Child returned with unexplained bruise</div></td><td>Mar 29, 2026</td><td><span class="tag tred">Safety</span></td><td><span class="tag tred">High</span></td><td>Child</td><td><span class="tag tred">Yes</span></td><td>4 files</td></tr>
+            <tr><td><div class="title-cell"><span class="row-ico">📝</span>Missed scheduled call</div></td><td>Mar 22, 2026</td><td><span class="tag tblue">Communication</span></td><td><span class="tag tg">Low</span></td><td>Child</td><td><span class="tag tg">No</span></td><td>0 files</td></tr>
+            <tr><td><div class="title-cell"><span class="row-ico">📝</span>Enrollment in different district without consent</div></td><td>Mar 18, 2026</td><td><span class="tag tpurple">Education</span></td><td><span class="tag tred">High</span></td><td>Child</td><td><span class="tag tred">Yes</span></td><td>2 files</td></tr>
+            <tr><td><div class="title-cell"><span class="row-ico">📝</span>Child returned without medication</div></td><td>Mar 15, 2026</td><td><span class="tag tgreen">Medical</span></td><td><span class="tag tamber">Moderate</span></td><td>Child</td><td><span class="tag tamber">Yes</span></td><td>1 file</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="h2">Database Properties</div>
+      <div class="body">Every incident entry includes these fields:</div>
+      <div class="props">
+        <div class="prop"><div class="pk">📅 Date & Time</div><div class="pv">Date and time the incident occurred</div></div>
+        <div class="prop"><div class="pk">🏷️ Incident Type</div><div class="pv">Custody Violation / Confrontation / Communication / Medical / Safety / Education / Financial / Other</div></div>
+        <div class="prop"><div class="pk">⚠️ Severity</div><div class="pv">Low / Moderate / High / Critical</div></div>
+        <div class="prop"><div class="pk">👤 Who Was Affected</div><div class="pv">Child / Self / Both / Third Party</div></div>
+        <div class="prop"><div class="pk">📍 Location</div><div class="pv">Where the incident occurred</div></div>
+        <div class="prop"><div class="pk">👥 Witnesses</div><div class="pv">Names and roles of witnesses</div></div>
+        <div class="prop"><div class="pk">📝 Description</div><div class="pv">Full factual description of what happened</div></div>
+        <div class="prop"><div class="pk">👶 Child's Response</div><div class="pv">Child's statements or behavior</div></div>
+        <div class="prop"><div class="pk">🚨 Authorities Notified</div><div class="pv">Police / CPS / None</div></div>
+        <div class="prop"><div class="pk">⭐ Flagged for Court</div><div class="pv">Yes / No / Pattern-related</div></div>
+        <div class="prop"><div class="pk">📎 Attachments</div><div class="pv">Photos, screenshots, PDFs, audio links</div></div>
+        <div class="prop"><div class="pk">🔒 Private Notes</div><div class="pv">Notes for attorney only — not in exports</div></div>
+        <div class="prop"><div class="pk">🆔 Incident ID</div><div class="pv">Auto-generated reference number</div></div>
+      </div>
+    </div>
+
+    <!-- ══ VISITATION ══ -->
+    <div class="page" id="pg-visitation">
+      <div class="pg-emoji">📅</div>
+      <div class="pg-title">Visitation Tracker</div>
+      <div class="pg-sub">Log every scheduled visit — completed, missed, late, or partial.</div>
+
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-lbl">Total Visits</div><div class="kpi-val">24</div><div class="kpi-sub">Scheduled</div></div>
+        <div class="kpi"><div class="kpi-lbl">Completed</div><div class="kpi-val">14</div><div class="kpi-sub" style="color:var(--green)">58%</div></div>
+        <div class="kpi"><div class="kpi-lbl">No-Show</div><div class="kpi-val">5</div><div class="kpi-sub" style="color:var(--red)">21%</div></div>
+        <div class="kpi"><div class="kpi-lbl">Partial</div><div class="kpi-val">3</div><div class="kpi-sub">12%</div></div>
+      </div>
+
+      <div class="prog">
+        <div class="prog-top"><span>Compliance rate (last 90 days)</span><span style="font-weight:600;color:#c0392b">58%</span></div>
+        <div class="prog-bar"><div class="prog-fill" style="width:58%;background:#c0392b"></div></div>
+      </div>
+
+      <div class="db-views">
+        <div class="db-view on">≡ All Visits</div>
+        <div class="db-view">❌ Missed / No-Show</div>
+        <div class="db-view">📅 Calendar View</div>
+        <div class="db-view">📊 By Month</div>
+      </div>
+      <div class="db-tools">
+        <div class="db-search"><span>🔍</span><input placeholder="Search…"/></div>
+        <button class="db-tool">⇅ Sort</button>
+        <button class="db-tool new">+ Log Visit</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Start</th><th>End</th><th>Status</th><th>Notice Given</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>Apr 12, 2026</td><td>6:00 PM</td><td>—</td><td><span class="tag tamber">Partial</span></td><td><span class="tag tred">No</span></td><td>Left early without notice</td></tr>
+            <tr><td>Apr 7, 2026</td><td>10:00 AM</td><td>6:00 PM</td><td><span class="tag tgreen">Completed</span></td><td><span class="tag tgreen">Yes</span></td><td></td></tr>
+            <tr><td>Apr 5, 2026</td><td>6:00 PM</td><td>—</td><td><span class="tag tred">No-Show</span></td><td><span class="tag tred">No</span></td><td>No call, no show</td></tr>
+            <tr><td>Mar 31, 2026</td><td>10:00 AM</td><td>6:00 PM</td><td><span class="tag tgreen">Completed</span></td><td><span class="tag tgreen">Yes</span></td><td></td></tr>
+            <tr><td>Mar 22, 2026</td><td>6:00 PM</td><td>—</td><td><span class="tag tred">No-Show</span></td><td><span class="tag tred">No</span></td><td>Texted 2hrs late</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ CHILD SUPPORT ══ -->
+    <div class="page" id="pg-support">
+      <div class="pg-emoji">💰</div>
+      <div class="pg-title">Child Support Tracker</div>
+      <div class="pg-sub">Track every payment due, received, and outstanding.</div>
+
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-lbl">Total Due</div><div class="kpi-val">$4,800</div><div class="kpi-sub">Since Jan 2026</div></div>
+        <div class="kpi"><div class="kpi-lbl">Paid</div><div class="kpi-val">$1,800</div><div class="kpi-sub" style="color:var(--green)">37.5%</div></div>
+        <div class="kpi"><div class="kpi-lbl">Outstanding</div><div class="kpi-val" style="color:var(--red)">$3,000</div><div class="kpi-sub">Unpaid</div></div>
+      </div>
+
+      <div class="db-tools">
+        <div class="db-search"><span>🔍</span><input placeholder="Search payments…"/></div>
+        <button class="db-tool">⇅ Sort by date</button>
+        <button class="db-tool new">+ Log Payment</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Due Date</th><th>Amount Due</th><th>Amount Paid</th><th>Payment Date</th><th>Method</th><th>Status</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>Apr 1, 2026</td><td>$1,200</td><td>$0</td><td>—</td><td>—</td><td><span class="tag tred">Unpaid</span></td><td></td></tr>
+            <tr><td>Mar 1, 2026</td><td>$1,200</td><td>$0</td><td>—</td><td>—</td><td><span class="tag tred">Unpaid</span></td><td>Disputed</td></tr>
+            <tr><td>Feb 1, 2026</td><td>$1,200</td><td>$600</td><td>Feb 18</td><td>Zelle</td><td><span class="tag tamber">Partial</span></td><td>Short $600</td></tr>
+            <tr><td>Jan 1, 2026</td><td>$1,200</td><td>$1,200</td><td>Jan 5</td><td>Zelle</td><td><span class="tag tgreen">Paid in Full</span></td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ MEDICAL ══ -->
+    <div class="page" id="pg-medical">
+      <div class="pg-emoji">🏥</div>
+      <div class="pg-title">Medical Tracker</div>
+      <div class="pg-sub">Track appointments, costs, reimbursements, and consent issues.</div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-lbl">Appointments</div><div class="kpi-val">8</div><div class="kpi-sub">This year</div></div>
+        <div class="kpi"><div class="kpi-lbl">Total Cost</div><div class="kpi-val">$1,290</div><div class="kpi-sub">2026</div></div>
+        <div class="kpi"><div class="kpi-lbl">Unreimbursed</div><div class="kpi-val" style="color:var(--red)">$645</div><div class="kpi-sub">50% share</div></div>
+      </div>
+      <div class="db-tools">
+        <button class="db-tool new">+ Log Appointment</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Provider / Type</th><th>Cost</th><th>50% Owed</th><th>Reimbursement Status</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>Apr 2, 2026</td><td>Dr. Nguyen – Annual checkup</td><td>$240</td><td>$120</td><td><span class="tag tamber">Pending</span></td><td></td></tr>
+            <tr><td>Mar 20, 2026</td><td>Urgent care – ear infection</td><td>$180</td><td>$90</td><td><span class="tag tred">Denied</span></td><td>Refused to pay</td></tr>
+            <tr><td>Mar 8, 2026</td><td>Dentist – cavity</td><td>$350</td><td>$175</td><td><span class="tag tamber">Partial – $75 paid</span></td><td></td></tr>
+            <tr><td>Feb 14, 2026</td><td>Eye exam + glasses</td><td>$520</td><td>$260</td><td><span class="tag tred">Pending</span></td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ EDUCATION ══ -->
+    <div class="page" id="pg-education">
+      <div class="pg-emoji">🎓</div>
+      <div class="pg-title">Education Log</div>
+      <div class="pg-sub">Track school events, disputes, notifications, and enrollment issues.</div>
+      <div class="db-tools">
+        <button class="db-tool new">+ Log Event</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Event</th><th>School</th><th>Other Parent Notified</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>Apr 10, 2026</td><td>Parent-teacher conference</td><td>Lincoln Elementary</td><td><span class="tag tgreen">Yes – both attended</span></td><td></td></tr>
+            <tr><td>Apr 3, 2026</td><td>Science fair</td><td>Lincoln Elementary</td><td><span class="tag tred">Did not attend</span></td><td></td></tr>
+            <tr><td>Mar 18, 2026</td><td>Enrollment dispute</td><td>Roosevelt Elementary</td><td><span class="tag tred">Without consent</span></td><td>Attempted re-enrollment without notice or consent</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ EXPENSES ══ -->
+    <div class="page" id="pg-expenses">
+      <div class="pg-emoji">💊</div>
+      <div class="pg-title">Expense Tracker</div>
+      <div class="pg-sub">Track child-related expenses, who paid, and reimbursement status.</div>
+      <div class="db-tools">
+        <button class="db-tool new">+ Log Expense</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th><th>Paid By</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Apr 9, 2026</td><td><span class="tag tblue">Clothing</span></td><td>Spring clothing – returned without</td><td>$215</td><td>Me</td><td><span class="tag tred">Owed</span></td></tr>
+            <tr><td>Apr 1, 2026</td><td><span class="tag tpurple">School</span></td><td>Field trip fee</td><td>$45</td><td>Me</td><td><span class="tag tg">N/A</span></td></tr>
+            <tr><td>Mar 25, 2026</td><td><span class="tag tgreen">Extracurricular</span></td><td>Soccer registration</td><td>$180</td><td>Me</td><td><span class="tag tamber">Pending</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ COMMUNICATION ══ -->
+    <div class="page" id="pg-communication">
+      <div class="pg-emoji">📱</div>
+      <div class="pg-title">Communication Log</div>
+      <div class="pg-sub">Track all communication attempts — calls, texts, emails, and their outcomes.</div>
+      <div class="db-tools">
+        <button class="db-tool new">+ Log Communication</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Date / Time</th><th>Type</th><th>Direction</th><th>Outcome</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>Apr 10, 2026 5:18 PM</td><td><span class="tag tblue">Text</span></td><td>Received</td><td><span class="tag tamber">Late reply (2hrs+)</span></td><td>Responded after pickup failure</td></tr>
+            <tr><td>Apr 10, 2026 3:20 PM</td><td><span class="tag tblue">Phone call</span></td><td>Outgoing</td><td><span class="tag tred">No answer</span></td><td>Emergency – child not picked up</td></tr>
+            <tr><td>Apr 8, 2026 7:10 PM</td><td><span class="tag tgreen">Phone call</span></td><td>Incoming</td><td><span class="tag tgreen">Completed</span></td><td>Schedule discussion</td></tr>
+            <tr><td>Apr 5, 2026 6:15 PM</td><td><span class="tag tblue">Text</span></td><td>Outgoing</td><td><span class="tag tred">No reply</span></td><td>Asked about no-show visit</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ SUPPORTING DOCS ══ -->
+    <div class="page" id="pg-docs">
+      <div class="pg-emoji">🗂️</div>
+      <div class="pg-title">Supporting Documents Index</div>
+      <div class="pg-sub">Store links and references to all evidence files — photos, screenshots, videos, and audio.</div>
+      <div class="callout yellow">
+        <span class="callout-ico">💡</span>
+        <div class="callout-txt"><strong>Tip:</strong> Attach files directly to Notion entries, or paste Google Drive / iCloud links here for large files like videos.</div>
+      </div>
+      <div class="db-tools">
+        <button class="db-tool new">+ Add Document</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Document Name</th><th>Type</th><th>Related Incident</th><th>Date Added</th><th>Location</th></tr></thead>
+          <tbody>
+            <tr><td><div class="title-cell">📱 Call log screenshot – Apr 10</div></td><td><span class="tag tblue">Screenshot</span></td><td>Late pickup – Apr 10</td><td>Apr 10, 2026</td><td>Notion attachment</td></tr>
+            <tr><td><div class="title-cell">📷 Photo – bruise on child's arm</div></td><td><span class="tag tred">Photo</span></td><td>Unexplained bruise – Mar 29</td><td>Mar 29, 2026</td><td>Notion attachment</td></tr>
+            <tr><td><div class="title-cell">📄 School letter – enrollment dispute</div></td><td><span class="tag tpurple">Document</span></td><td>Enrollment dispute – Mar 18</td><td>Mar 19, 2026</td><td>Google Drive link</td></tr>
+            <tr><td><div class="title-cell">🎥 Drop-off video – Apr 4</div></td><td><span class="tag tamber">Video</span></td><td>Verbal altercation – Apr 4</td><td>Apr 4, 2026</td><td>iCloud link</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ LEGAL RESOURCES ══ -->
+    <div class="page" id="pg-legal">
+      <div class="pg-emoji">⚖️</div>
+      <div class="pg-title">Legal Resources</div>
+      <div class="pg-sub">Reference materials to help you prepare documentation for your attorney and court.</div>
+      <div class="callout red">
+        <span class="callout-ico">⚠️</span>
+        <div class="callout-txt"><strong>Disclaimer:</strong> This template is a documentation tool only. It does not provide legal advice. Always consult a licensed family law attorney before submitting anything to court.</div>
+      </div>
+      <div class="h2">Attorney Notes</div>
+      <div style="border:1px solid var(--line);border-radius:6px;padding:16px;background:var(--sidebar);font-size:13.5px;color:var(--muted);font-style:italic">
+        Add your attorney's contact info, notes from meetings, and case strategy notes here. This section is private — only you can see it.
+      </div>
+      <div class="h2">Useful Terms</div>
+      <div class="props">
+        <div class="prop"><div class="pk" style="width:200px">MC-030</div><div class="pv">Declaration form used in CA family court to submit sworn written testimony</div></div>
+        <div class="prop"><div class="pk" style="width:200px">MC-031</div><div class="pv">Attachment to declaration — use for additional pages</div></div>
+        <div class="prop"><div class="pk" style="width:200px">Exhibit</div><div class="pv">Evidence attached to a declaration — label as "Exhibit A", "Exhibit B", etc.</div></div>
+        <div class="prop"><div class="pk" style="width:200px">Contempt of court</div><div class="pv">When a party violates a court order — document violations thoroughly</div></div>
+        <div class="prop"><div class="pk" style="width:200px">RFO</div><div class="pv">Request for Order — how you ask the court to change or enforce something</div></div>
+      </div>
+    </div>
+
+    <!-- ══ MONTHLY SUMMARY ══ -->
+    <div class="page" id="pg-monthly">
+      <div class="pg-emoji">📊</div>
+      <div class="pg-title">Monthly Summary</div>
+      <div class="pg-sub">A snapshot of all activity across every tracker for a selected month.</div>
+      <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap">
+        <select style="padding:7px 12px;border:1px solid var(--line);border-radius:var(--radius);font-size:13.5px;font-family:inherit;background:var(--bg)">
+          <option>April 2026</option><option>March 2026</option><option>February 2026</option>
+        </select>
+        <button class="tb-btn primary">Generate Summary</button>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-lbl">Incidents</div><div class="kpi-val">3</div></div>
+        <div class="kpi"><div class="kpi-lbl">Missed Visits</div><div class="kpi-val">2</div></div>
+        <div class="kpi"><div class="kpi-lbl">Support Due</div><div class="kpi-val">$1,200</div></div>
+        <div class="kpi"><div class="kpi-lbl">Support Paid</div><div class="kpi-val" style="color:var(--red)">$0</div></div>
+        <div class="kpi"><div class="kpi-lbl">Med. Expenses</div><div class="kpi-val">$240</div></div>
+        <div class="kpi"><div class="kpi-lbl">Comms Logged</div><div class="kpi-val">8</div></div>
+      </div>
+      <div class="callout blue">
+        <span class="callout-ico">🖨️</span>
+        <div class="callout-txt">To print this summary: use <strong>Notion's Export → PDF</strong> feature (top right menu → Export). For the cleanest result, export just this page.</div>
+      </div>
+    </div>
+
+    <!-- ══ COURT PREP ══ -->
+    <div class="page" id="pg-court">
+      <div class="pg-emoji">📄</div>
+      <div class="pg-title">Court Prep Checklist</div>
+      <div class="pg-sub">Use this before any hearing or attorney meeting to make sure you're fully prepared.</div>
+      <div class="callout red">
+        <span class="callout-ico">⚠️</span>
+        <div class="callout-txt"><strong>Always review with your attorney</strong> before any court appearance. Requirements vary by jurisdiction.</div>
+      </div>
+      <div class="h2">Before Your Hearing</div>
+      <ul class="checklist">
+        <li><div class="check-box"></div><span>Export Incident Log filtered to relevant date range</span></li>
+        <li><div class="check-box"></div><span>Flag all entries relevant to this hearing</span></li>
+        <li><div class="check-box"></div><span>Compile supporting documents into an exhibit packet</span></li>
+        <li><div class="check-box"></div><span>Write your declaration (MC-030) referencing this log as Exhibit ___</span></li>
+        <li><div class="check-box"></div><span>Review visitation compliance report with attorney</span></li>
+        <li><div class="check-box"></div><span>Prepare child support payment history</span></li>
+        <li><div class="check-box"></div><span>Organize medical expense reimbursement records</span></li>
+        <li><div class="check-box"></div><span>Back up all Notion data before hearing date</span></li>
+        <li><div class="check-box"></div><span>Bring printed copies — do not rely on device at courthouse</span></li>
+      </ul>
+      <div class="h2">Tips from Documentation Experts</div>
+      <div class="timeline">
+        <div class="tl-item"><div class="tl-date">Summary vs Full Report</div><div class="tl-text">Use the court summary as a short exhibit. Keep the full log for yourself and your attorney. Don't overwhelm the judge with everything — select the strongest entries.</div></div>
+        <div class="tl-item"><div class="tl-date">Page limits</div><div class="tl-text">Avoid attaching every screenshot. Select the most compelling few for the court filing and keep the rest in your full record.</div></div>
+        <div class="tl-item"><div class="tl-date">Captions for exhibits</div><div class="tl-text">Keep captions short and specific — "call history Apr 10," "text thread re: pickup," "photo – bruise Apr 29."</div></div>
+        <div class="tl-item"><div class="tl-date">Videos and audio</div><div class="tl-text">List them in Supporting Docs and keep originals in secure storage. Check your state's recording consent laws before using recordings in court.</div></div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<script>
+const pages={
+  dashboard:{id:'pg-dashboard',bc:'Dashboard',btn:'+ New Entry'},
+  guide:{id:'pg-guide',bc:'Start Here – Guide',btn:'Duplicate Template'},
+  incidents:{id:'pg-incidents',bc:'Incident Log',btn:'+ New Incident'},
+  visitation:{id:'pg-visitation',bc:'Visitation Tracker',btn:'+ Log Visit'},
+  support:{id:'pg-support',bc:'Child Support',btn:'+ Log Payment'},
+  medical:{id:'pg-medical',bc:'Medical Tracker',btn:'+ Log Appointment'},
+  education:{id:'pg-education',bc:'Education Log',btn:'+ Log Event'},
+  expenses:{id:'pg-expenses',bc:'Expense Tracker',btn:'+ Log Expense'},
+  communication:{id:'pg-communication',bc:'Communication Log',btn:'+ Log Communication'},
+  docs:{id:'pg-docs',bc:'Supporting Docs',btn:'+ Add Document'},
+  legal:{id:'pg-legal',bc:'Legal Resources',btn:'+ Add Note'},
+  monthly:{id:'pg-monthly',bc:'Monthly Summary',btn:'Export PDF'},
+  court:{id:'pg-court',bc:'Court Prep Checklist',btn:'Export Checklist'},
+};
+
+function nav(name){
+  const p=pages[name]; if(!p) return;
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.getElementById(p.id).classList.add('active');
+  document.getElementById('bc').innerHTML='Custody Log Pro › <span class="cur">'+p.bc+'</span>';
+  document.getElementById('new-btn').textContent=p.btn;
+  document.querySelectorAll('.sb-item').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(el=>{
+    if(el.textContent.trim().startsWith(p.bc.slice(0,8))) el.classList.add('active');
+  });
+  document.querySelector('.content').scrollTop=0;
+}
+function handleNew(){ alert('In the real Notion template, this opens a new database entry form.'); }
+</script>
+</body>
+</html>
